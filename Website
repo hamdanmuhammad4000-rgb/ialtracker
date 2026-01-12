@@ -1,0 +1,80 @@
+import { useState } from "react";
+import { Header } from "@/components/Header";
+import { SubjectCard } from "@/components/SubjectCard";
+import { SubjectSelector } from "@/components/SubjectSelector";
+import { GradeLegend } from "@/components/GradeLegend";
+import { Subject } from "@/lib/subjects";
+import { useMarksStorage } from "@/hooks/useMarksStorage";
+import { toast } from "sonner";
+
+const Index = () => {
+  const { saveMark } = useMarksStorage();
+  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+
+  const handleSaveMark = (mark: Parameters<typeof saveMark>[0]) => {
+    saveMark(mark);
+    toast.success("Mark saved!");
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      <main className="container mx-auto px-4 py-8">
+        {/* Introduction */}
+        <div className="mb-8 animate-slide-up">
+          <p className="text-muted-foreground max-w-2xl">
+            Convert your Edexcel International A Level raw marks to UMS (Uniform Mark Scale) 
+            using official grade boundary data. Select a subject to begin.
+          </p>
+        </div>
+
+        {/* Grade Legend */}
+        <div className="mb-8 animate-slide-up" style={{ animationDelay: "0.1s" }}>
+          <GradeLegend />
+        </div>
+
+        {/* Subject Selector */}
+        <div className="animate-slide-up" style={{ animationDelay: "0.2s" }}>
+          <SubjectSelector
+            selectedSubject={selectedSubject}
+            onSelectSubject={setSelectedSubject}
+          />
+        </div>
+
+        {/* Selected Subject Card */}
+        {selectedSubject && (
+          <div className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
+            <SubjectCard subject={selectedSubject} onSaveMark={handleSaveMark} />
+          </div>
+        )}
+
+        {!selectedSubject && (
+          <div className="text-center py-12 text-muted-foreground animate-fade-in">
+            <p>Select a subject above to convert your marks</p>
+          </div>
+        )}
+
+        {/* Footer Info */}
+        <footer className="mt-12 border-t pt-6 text-center text-sm text-muted-foreground">
+          <p>
+            Data sourced from official Edexcel grade boundaries.
+            Conversions are session-specific and may vary.
+          </p>
+          <p className="mt-2">
+            <a
+              href="https://github.com/anonymouslyanonymous1/Edexcel-Charts"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              View Data Source
+            </a>
+          </p>
+        </footer>
+      </main>
+    </div>
+  );
+};
+
+export default Index;
